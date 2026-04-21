@@ -1,0 +1,37 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.audioprocessor'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.audioprocessor"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+  sourceSets {
+    main {
+      // cargo-ndk outputs .so files here
+      jniLibs.srcDirs = ['src/main/jniLibs']
+    }
+  }
+}
+
+// Build Rust library before Android compilation.
+// Requires cargo-ndk: cargo install cargo-ndk
+task buildRust(type: Exec) {
+  workingDir "${project.projectDir}/../rust"
+  commandLine 'cargo', 'ndk',
+    '-t', 'arm64-v8a',
+    '-t', 'x86_64',
+    '-o', "${project.projectDir}/src/main/jniLibs",
+    'build', '--release'
+}
+
+preBuild.dependsOn buildRust

@@ -1,0 +1,13 @@
+[package]
+name = "audio-processor"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "processor"
+crate-type = ["staticlib", "cdylib"]
+
+[dependencies]
+hound = "3.5"       # WAV read/write
+rubato = "0.15"     # High-quality resampling
+rustfft = "6.2"     # FFT for spectral subtraction noise reduction

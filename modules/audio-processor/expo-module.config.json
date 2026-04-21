@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AudioProcessorModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.audioprocessor.AudioProcessorModule"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["WidgetReloadModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.widgetreload.WidgetReloadModule"]
+  }
+}
