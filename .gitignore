@@ -25,7 +25,6 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-*.apk
 
 # macOS
 .DS_Store
@@ -37,15 +36,8 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# local tooling
-.codex/
-.vscode/
-GEMINI.md
-
-app-example
+example
 
 # generated native folders
 /ios
 /android
-modules/*/android/build/
-modules/*/rust/target/

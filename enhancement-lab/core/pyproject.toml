@@ -1,0 +1,16 @@
+[build-system]
+requires = ["maturin>=0.15,<0.16"]
+build-backend = "maturin"
+
+[project]
+name = "enhance-core"
+version = "0.1.0"
+description = "Voice enhancement processing library using DeepFilterNet"
+authors = [{name = "Michael Kofi Awuni", email = "michaelawunikofi@gmail.com"}]
+requires-python = ">=3.8"
+dependencies = []
+
+[tool.maturin]
+manifest-path = "enhance-core/Cargo.toml"
+module-name = "enhance_core"
+features = ["pyo3/extension-module"]
