@@ -38,8 +38,8 @@ We have successfully validated our DFN-based approach. Key findings from our lat
 
 ### Enhancement Lab (Research)
 ```bash
-cd enhancement-lab/eval
 ./download_data.sh
+cd enhancement-lab/eval
 uv run python scripts/run_voicebank_benchmark.py
 ```
 
