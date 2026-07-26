@@ -14,9 +14,16 @@ pub fn read_wav_mono(path: &Path) -> Result<Audio> {
     let mut reader =
         WavReader::open(path).with_context(|| format!("opening {}", path.display()))?;
     let spec = reader.spec();
+    if spec.sample_rate == 0 {
+        bail!("invalid WAV file: sample rate is zero");
+    }
     let ch = spec.channels as usize;
     let interleaved: Vec<f32> = match (spec.sample_format, spec.bits_per_sample) {
         (SampleFormat::Float, 32) => reader.samples::<f32>().collect::<Result<_, _>>()?,
+        (SampleFormat::Int, 8) => reader
+            .samples::<u8>()
+            .map(|s| s.map(|v| (v as f32 - 128.0) / 128.0))
+            .collect::<Result<_, _>>()?,
         (SampleFormat::Int, 16) => reader
             .samples::<i16>()
             .map(|s| s.map(|v| v as f32 / 32768.0))
@@ -111,5 +118,52 @@ mod tests {
     #[test]
     fn read_missing_file_errors() {
         assert!(read_wav_mono(std::path::Path::new("/nonexistent/nope.wav")).is_err());
+    }
+
+    #[test]
+    fn zero_sample_rate_is_rejected() {
+        use hound::WavWriter;
+        let dir = std::env::temp_dir().join("enhancelab_audio_test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("zero_sr.wav");
+        // Manually craft a WAV header with zero sample rate
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: 0,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut w = WavWriter::create(&path, spec).unwrap();
+        w.write_sample(0i16).unwrap();
+        w.finalize().unwrap();
+        let result = read_wav_mono(&path);
+        assert!(result.is_err());
+        assert!(result.unwrap_err().to_string().contains("sample rate is zero"));
+    }
+
+    #[test]
+    fn reads_8bit_pcm_correctly() {
+        use hound::WavWriter;
+        let dir = std::env::temp_dir().join("enhancelab_audio_test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("8bit.wav");
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: 8000,
+            bits_per_sample: 8,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut w = WavWriter::create(&path, spec).unwrap();
+        // 8-bit PCM is unsigned: 128 = zero, 0 = -1.0, 255 = ~+1.0
+        w.write_sample(128u8).unwrap(); // 0.0
+        w.write_sample(0u8).unwrap();   // -1.0
+        w.write_sample(255u8).unwrap(); // ~+0.992
+        w.finalize().unwrap();
+        let audio = read_wav_mono(&path).unwrap();
+        assert_eq!(audio.sample_rate, 8000);
+        assert_eq!(audio.samples.len(), 3);
+        assert!((audio.samples[0] - 0.0).abs() < 1e-6);
+        assert!((audio.samples[1] - (-1.0)).abs() < 1e-6);
+        assert!((audio.samples[2] - (127.0 / 128.0)).abs() < 1e-6);
     }
 }

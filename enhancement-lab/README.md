@@ -56,7 +56,7 @@ scripts/smoke.sh
 ```
 
 ### Running the Benchmark
-To reproduce the full VoiceBank-DEMAND benchmark:
+To reproduce the full VoiceBank-DEMAND benchmark (run from repository root):
 1. Download the dataset: `./download_data.sh`
 2. Run the evaluator: `cd enhancement-lab/eval && uv run python scripts/run_voicebank_benchmark.py`
 

@@ -39,7 +39,8 @@ def seg_snr(ref: np.ndarray, deg: np.ndarray, sr: int, frame_ms: float = 30.0) -
     """Segmental SNR (dB), clamped to [-10, 35] per frame, averaged over active frames."""
     n = int(sr * frame_ms / 1000)
     scores = []
-    for i in range(0, min(len(ref), len(deg)) - n, n):
+    total = min(len(ref), len(deg))
+    for i in range(0, total - n + 1, n):
         r, d = ref[i : i + n], deg[i : i + n]
         p_sig = np.sum(r**2)
         if p_sig < 1e-8:  # skip silent frames

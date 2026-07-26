@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-11
 **Status:** Approved
-**Goal:** Build and empirically validate an on-device speech-enhancement chain (denoise + dereverb + loudness normalization) before integrating it into the voice app. No UI work in this phase.
+**Goal:** Build and empirically validate an on-device speech-enhancement chain (denoise + loudness normalization) before integrating it into the voice app. No UI work in this phase.
 
 ## Problem
 
@@ -38,7 +38,8 @@ enhancement-lab/
 └── eval/                    # Python — metrics & orchestration only, never DSP
     ├── mixer.py             #   SNR mixing, RIR convolution, distance attenuation
     ├── datasets.py          #   fetch/prepare clean speech, noise, RIRs
-    ├── run.py               #   drive the Rust CLI across the experiment matrix
+    ├── enhancelab/
+    │   └── runner.py        #   drive the Rust CLI across the experiment matrix
     ├── metrics.py           #   PESQ, STOI/ESTOI, SI-SDR, DNSMOS P.835
     ├── asr.py               #   Whisper transcription + WER
     └── report.py            #   aggregate → CSV + markdown tables + plots

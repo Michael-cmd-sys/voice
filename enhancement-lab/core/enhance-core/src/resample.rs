@@ -8,6 +8,9 @@ pub const TARGET_SR: u32 = 48000;
 
 /// Resample mono audio to 48 kHz (DeepFilterNet's required rate). Passthrough if already 48 kHz.
 pub fn to_48k(audio: &Audio) -> Result<Audio> {
+    if audio.sample_rate == 0 {
+        anyhow::bail!("cannot resample audio with zero sample rate");
+    }
     if audio.sample_rate == TARGET_SR {
         return Ok(Audio { samples: audio.samples.clone(), sample_rate: TARGET_SR });
     }
@@ -86,5 +89,13 @@ mod tests {
         let out = to_48k(&audio).unwrap();
         assert_eq!(out.samples.len(), n);
         assert_eq!(out.sample_rate, 48000);
+    }
+
+    #[test]
+    fn zero_sample_rate_is_rejected() {
+        let audio = Audio { samples: vec![0.0; 100], sample_rate: 0 };
+        let result = to_48k(&audio);
+        assert!(result.is_err());
+        assert!(result.unwrap_err().to_string().contains("zero sample rate"));
     }
 }

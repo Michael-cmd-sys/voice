@@ -36,9 +36,14 @@ pub fn enhance_file(input: &Path, output: &Path, cfg: &PipelineConfig) -> Result
     }
     let rtf = started.elapsed().as_secs_f64() / input_secs.max(1e-9);
 
-    let tmp = output.with_extension("part.wav");
-    write_wav_mono(&tmp, &Audio { samples: work.samples, sample_rate: TARGET_SR })?;
-    std::fs::rename(&tmp, output)
+    // Create a unique temporary file in the output directory for atomic write
+    let output_dir = output.parent().unwrap_or_else(|| std::path::Path::new("."));
+    let tmp = tempfile::NamedTempFile::new_in(output_dir)
+        .with_context(|| format!("creating temp file in {}", output_dir.display()))?;
+    let tmp_path = tmp.path();
+    write_wav_mono(tmp_path, &Audio { samples: work.samples, sample_rate: TARGET_SR })?;
+    // Persist the temp file by renaming it to the target (atomic on POSIX)
+    tmp.persist(output)
         .with_context(|| format!("renaming temp file to {}", output.display()))?;
 
     Ok(PipelineStats { rtf, input_secs, gain_db })
@@ -109,7 +114,8 @@ mod tests {
 
     #[test]
     fn unreadable_input_is_an_error_and_writes_nothing() {
-        let out = std::env::temp_dir().join("enhancelab_pipeline_test/never.wav");
+        let tmpdir = tempfile::tempdir().unwrap();
+        let out = tmpdir.path().join("never.wav");
         let cfg = PipelineConfig { use_dfn: false, normalize: false, target_lufs: -18.0 };
         assert!(enhance_file(std::path::Path::new("/nope.wav"), &out, &cfg).is_err());
         assert!(!out.exists(), "output must not exist after failure");

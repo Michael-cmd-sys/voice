@@ -329,9 +329,16 @@ pub fn read_wav_mono(path: &Path) -> Result<Audio> {
     let mut reader =
         WavReader::open(path).with_context(|| format!("opening {}", path.display()))?;
     let spec = reader.spec();
+    if spec.sample_rate == 0 {
+        bail!("invalid WAV file: sample rate is zero");
+    }
     let ch = spec.channels as usize;
     let interleaved: Vec<f32> = match (spec.sample_format, spec.bits_per_sample) {
         (SampleFormat::Float, 32) => reader.samples::<f32>().collect::<Result<_, _>>()?,
+        (SampleFormat::Int, 8) => reader
+            .samples::<u8>()
+            .map(|s| s.map(|v| (v as f32 - 128.0) / 128.0))
+            .collect::<Result<_, _>>()?,
         (SampleFormat::Int, 16) => reader
             .samples::<i16>()
             .map(|s| s.map(|v| v as f32 / 32768.0))
@@ -470,6 +477,9 @@ pub const TARGET_SR: u32 = 48000;
 
 /// Resample mono audio to 48 kHz (DeepFilterNet's required rate). Passthrough if already 48 kHz.
 pub fn to_48k(audio: &Audio) -> Result<Audio> {
+    if audio.sample_rate == 0 {
+        bail!("cannot resample audio with zero sample rate");
+    }
     if audio.sample_rate == TARGET_SR {
         return Ok(Audio { samples: audio.samples.clone(), sample_rate: TARGET_SR });
     }
@@ -2451,9 +2461,9 @@ git commit -m "feat(lab): e2e smoke script and README"
 ## Success Criteria Recap (from the spec)
 
 After all tasks, the lab must demonstrate on the smoke fixtures (and later, real datasets):
-1. `dfn+norm` > `noisy` and > `rnnoise` on PESQ / DNSMOS OVRL.
+1. `dfn+norm` > `noisy` on PESQ / DNSMOS OVRL. (RNNoise comparison is deferred to the full VoiceBank-DEMAND benchmark campaign.)
 2. ΔWER ≤ 0 for the chain selected to feed ASR (measured on VoiceBank-DEMAND with `compute_asr=True`).
 3. RTF < 1.0 on desktop CPU.
 4. `runs/<name>/report.md` documents the decision of which chain configuration ships.
 
-The full VoiceBank-DEMAND + scenario-matrix campaign (the spec's experiment matrix: SNR {−5,0,5,10,15} × reverb {dry,0.3,0.7} × scenario presets) is run AFTER this plan completes, using the tooling it builds. That campaign is an experiment, not software — it needs no new code beyond a matrix script modeled on `run_smoke_matrix.py`.
+The full VoiceBank-DEMAND + scenario-matrix campaign (the spec's experiment matrix: SNR {−5,0,5,10,15} × reverb {dry,0.3,0.7} × scenario presets) is run AFTER this plan completes, using the tooling it builds. That campaign is an experiment, not software — it needs no new code beyond a matrix script modeled on `run_smoke_matrix.py`. The `dfn+norm` > `rnnoise` comparison is evaluated during this benchmark campaign, where RNNoise is included as a baseline enhancer.

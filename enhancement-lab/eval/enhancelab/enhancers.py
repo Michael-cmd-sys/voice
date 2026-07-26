@@ -79,14 +79,20 @@ class RNNoise:
         pcm = (np.clip(audio, -1, 1) * 32767).astype("<i2")
         raw_in = out_wav.with_suffix(".in.raw")
         raw_out = out_wav.with_suffix(".out.raw")
-        raw_in.write_bytes(pcm.tobytes())
-        proc = subprocess.run(
-            [str(self.binary), str(raw_in), str(raw_out)], capture_output=True, text=True
-        )
-        if proc.returncode != 0:
-            raise EnhancerError(f"rnnoise failed ({proc.returncode}): {proc.stderr.strip()}")
-        denoised = np.frombuffer(raw_out.read_bytes(), dtype="<i2").astype(np.float32) / 32767
-        sf.write(out_wav, denoised, 48000)
-        raw_in.unlink()
-        raw_out.unlink()
-        return {}
+
+        try:
+            raw_in.write_bytes(pcm.tobytes())
+            proc = subprocess.run(
+                [str(self.binary), str(raw_in), str(raw_out)], capture_output=True, text=True
+            )
+            if proc.returncode != 0:
+                raise EnhancerError(f"rnnoise failed ({proc.returncode}): {proc.stderr.strip()}")
+            denoised = np.frombuffer(raw_out.read_bytes(), dtype="<i2").astype(np.float32) / 32767
+            sf.write(out_wav, denoised, 48000)
+            return {}
+        finally:
+            # Ensure cleanup happens even on failure
+            if raw_in.exists():
+                raw_in.unlink()
+            if raw_out.exists():
+                raw_out.unlink()

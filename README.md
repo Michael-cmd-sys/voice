@@ -21,7 +21,7 @@ This is the scientific core of the project. It handles the "Applied Math" side o
 
 ### 2. [The Application (`/src`)](./src/)
 The consumer-facing product built on top of the Research Lab:
-*   **Mobile (Expo/React Native)**: A high-fidelity mobile app for recording and enhancing voice on the go.
+*   **Mobile (Expo/React Native)**: A minimal Expo Router template placeholder for the future mobile app.
 *   **Desktop (Planned)**: Bringing the same high-performance Rust core to MacOS, Windows, and Linux.
 
 ---

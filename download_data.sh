@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Manual download script for VoiceBank-DEMAND dataset
 # This script handles the ~350MB download with visible progress bars.
 
@@ -17,11 +18,17 @@ download_and_extract() {
     fi
 
     echo ">> Downloading $fname ..."
-    curl -L -# -O "$url"
-    
+    if ! curl -L -# -O "$url"; then
+        echo "ERROR: Failed to download $fname" >&2
+        return 1
+    fi
+
     echo ">> Extracting $fname ..."
-    unzip -q "$fname"
-    
+    if ! unzip -q "$fname"; then
+        echo "ERROR: Failed to extract $fname" >&2
+        return 1
+    fi
+
     touch "$marker"
     rm "$fname"
     echo ">> Finished $fname"
