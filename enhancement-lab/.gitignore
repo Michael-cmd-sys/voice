@@ -1,0 +1,12 @@
+# build artifacts
+core/target/
+# python
+eval/.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# data & outputs — never commit audio datasets or run artifacts
+data/
+runs/
+models/
+*.onnx

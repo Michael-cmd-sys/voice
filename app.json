@@ -7,40 +7,19 @@
     "icon": "./assets/images/icon.png",
     "scheme": "voice",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.deepfocus.voice",
-      "infoPlist": {
-        "UIBackgroundModes": [
-          "audio"
-        ],
-        "NSMicrophoneUsageDescription": "Deep Focus needs the microphone to record your voice notes.",
-        "NSAppleMusicUsageDescription": "Deep Focus accesses your audio session for background recording."
-      },
-      "entitlements": {
-        "com.apple.security.application-groups": [
-          "group.com.deepfocus.voice"
-        ]
-      }
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.michaelcmdsys.voice"
     },
     "android": {
-      "package": "com.deepfocus.voice",
       "adaptiveIcon": {
-        "backgroundColor": "#0D0A1E",
+        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
-      ]
+      "package": "com.michaelcmdsys.voice"
     },
     "web": {
       "output": "static",
@@ -48,52 +27,20 @@
     },
     "plugins": [
       "expo-router",
-      "expo-audio",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#0D0A1E",
-          "dark": {
-            "backgroundColor": "#0D0A1E"
+          "backgroundColor": "#208AEF",
+          "android": {
+            "image": "./assets/images/splash-icon.png",
+            "imageWidth": 76
           }
         }
-      ],
-      [
-        "@bacons/apple-targets",
-        {}
-      ],
-      "./plugins/withAndroidWidget",
-      "expo-asset"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "router": {},
-      "eas": {
-        "build": {
-          "experimental": {
-            "ios": {
-              "appExtensions": [
-                {
-                  "bundleIdentifier": "com.deepfocus.voice.widget",
-                  "targetName": "DeepFocusWidget",
-                  "entitlements": {
-                    "com.apple.security.application-groups": [
-                      "group.com.deepfocus.voice"
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        },
-        "projectId": "d0d2f090-7f07-40f1-a696-02e71b9c0bc3"
-      }
     }
   }
 }
